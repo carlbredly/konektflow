@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KONEKTflow — Coming Soon
 
-## Getting Started
+Landing page premium « Coming Soon » pour **KONEKTflow**, avec liste d’attente email connectée à Supabase.
 
-First, run the development server:
+## Stack
+
+- Next.js (App Router)
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- Lucide React
+- Supabase (PostgreSQL)
+
+## Démarrage local
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Ouvrez [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration Supabase (waitlist)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Créez un projet sur [supabase.com](https://supabase.com).
+2. Dans le SQL Editor, exécutez la migration :
 
-## Learn More
+```bash
+# contenu : supabase/migrations/001_waitlist.sql
+```
 
-To learn more about Next.js, take a look at the following resources:
+3. Renseignez `.env.local` :
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Optionnel :
 
-## Deploy on Vercel
+```env
+NEXT_PUBLIC_CONTACT_EMAIL=hello@example.com
+NEXT_PUBLIC_INSTAGRAM_URL=
+NEXT_PUBLIC_LINKEDIN_URL=
+NEXT_PUBLIC_X_URL=
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Les liens sociaux et Contact restent masqués tant que les URLs / emails ne sont pas renseignés.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Sans variables Supabase, le formulaire affiche une erreur claire et **ne simule jamais** une inscription réussie.
+
+## API
+
+`POST /api/waitlist`
+
+- Validation + normalisation email
+- Honeypot anti-spam (`website`)
+- Rate limiting basique par IP
+- Gestion des doublons (`23505`)
+- Insertion via `SUPABASE_SERVICE_ROLE_KEY` (jamais exposée au frontend)
+
+## Structure
+
+```text
+src/
+  app/                 # layout, page, API
+  components/          # Navbar, Hero, AuroraBackground, WaitlistForm, Footer
+  config/              # site config
+  lib/                 # supabase, email, rate-limit
+supabase/migrations/   # SQL waitlist
+public/                # favicon, OG image
+```
+
+## Déploiement Vercel
+
+1. Poussez le dépôt sur GitHub.
+2. Importez le projet sur [vercel.com/new](https://vercel.com/new).
+3. Ajoutez les variables d’environnement (mêmes clés que `.env.example`).
+4. Déployez.
+
+Via CLI :
+
+```bash
+npm i -g vercel
+vercel
+vercel --prod
+vercel env add SUPABASE_SERVICE_ROLE_KEY
+```
+
+## Scripts
+
+```bash
+npm run dev      # développement
+npm run build    # build production
+npm run start    # serveur production
+npm run lint     # eslint
+```
+
+## Sécurité
+
+- Ne committez jamais `.env.local`
+- Utilisez uniquement la service role côté serveur
+- RLS activée sur `waitlist` ; pas d’accès public direct
