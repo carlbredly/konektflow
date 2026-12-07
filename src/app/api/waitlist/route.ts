@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isValidEmail, normalizeEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
-import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
+import { getSql, isDatabaseConfigured } from "@/lib/db";
 
 type WaitlistBody = {
   email?: string;
@@ -17,13 +17,27 @@ function getClientIp(request: Request): string {
   return request.headers.get("x-real-ip") || "unknown";
 }
 
+function isUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const code = "code" in error ? String(error.code) : "";
+  const message =
+    "message" in error && typeof error.message === "string"
+      ? error.message.toLowerCase()
+      : "";
+  return (
+    code === "23505" ||
+    message.includes("duplicate key") ||
+    message.includes("unique constraint")
+  );
+}
+
 export async function POST(request: Request) {
   try {
-    if (!isSupabaseConfigured()) {
+    if (!isDatabaseConfigured()) {
       return NextResponse.json(
         {
           error:
-            "Waitlist is not configured yet. Add Supabase environment variables to enable signups.",
+            "Waitlist is not configured yet. Add DATABASE_URL (Neon) to enable signups.",
         },
         { status: 503 },
       );
@@ -65,18 +79,21 @@ export async function POST(request: Request) {
         ? body.source.trim().slice(0, 64)
         : "landing";
 
-    const supabase = getSupabaseAdmin();
-    const { error } = await supabase.from("waitlist").insert({ email, source });
-
-    if (error) {
-      if (error.code === "23505") {
+    try {
+      const sql = getSql();
+      await sql`
+        INSERT INTO waitlist (email, source)
+        VALUES (${email}, ${source})
+      `;
+    } catch (error) {
+      if (isUniqueViolation(error)) {
         return NextResponse.json(
           { error: "This email is already on the waitlist." },
           { status: 409 },
         );
       }
 
-      console.error("Waitlist insert error:", error.message);
+      console.error("Waitlist insert error:", error);
       return NextResponse.json(
         { error: "Unable to join the waitlist right now. Please try again." },
         { status: 500 },

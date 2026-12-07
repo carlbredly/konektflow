@@ -1,6 +1,6 @@
 # KONEKTflow — Coming Soon
 
-Landing page premium « Coming Soon » pour **KONEKTflow**, avec liste d’attente email connectée à Supabase.
+Landing page premium « Coming Soon » pour **KONEKTflow**, avec liste d’attente email connectée à **Neon Postgres**.
 
 ## Stack
 
@@ -9,7 +9,7 @@ Landing page premium « Coming Soon » pour **KONEKTflow**, avec liste d’atten
 - Tailwind CSS
 - Framer Motion
 - Lucide React
-- Supabase (PostgreSQL)
+- Neon Postgres (`@neondatabase/serverless`)
 
 ## Démarrage local
 
@@ -21,25 +21,34 @@ npm run dev
 
 Ouvrez [http://localhost:3000](http://localhost:3000).
 
-## Configuration Supabase (waitlist)
+## Configuration Neon (waitlist)
 
-1. Créez un projet sur [supabase.com](https://supabase.com).
-2. Dans le SQL Editor, exécutez la migration :
+### Option A — Marketplace Vercel (recommandé)
 
 ```bash
-# contenu : supabase/migrations/001_waitlist.sql
+vercel integration add neon
 ```
 
-3. Renseignez `.env.local` :
+Cela provisionne Neon et injecte `DATABASE_URL` dans le projet Vercel.
+
+### Option B — Manuel
+
+1. Créez un projet sur [console.neon.tech](https://console.neon.tech).
+2. Copiez la connection string **pooled** (`DATABASE_URL`).
+3. Dans le SQL Editor Neon, exécutez :
+
+```sql
+-- fichier : neon/migrations/001_waitlist.sql
+```
+
+4. Renseignez `.env.local` :
 
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+DATABASE_URL=postgresql://user:pass@ep-xxxx.neon.tech/neondb?sslmode=require
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-4. Optionnel :
+5. Optionnel :
 
 ```env
 NEXT_PUBLIC_CONTACT_EMAIL=hello@example.com
@@ -50,7 +59,7 @@ NEXT_PUBLIC_X_URL=
 
 Les liens sociaux et Contact restent masqués tant que les URLs / emails ne sont pas renseignés.
 
-> Sans variables Supabase, le formulaire affiche une erreur claire et **ne simule jamais** une inscription réussie.
+> Sans `DATABASE_URL`, le formulaire affiche une erreur claire et **ne simule jamais** une inscription réussie.
 
 ## API
 
@@ -60,7 +69,7 @@ Les liens sociaux et Contact restent masqués tant que les URLs / emails ne sont
 - Honeypot anti-spam (`website`)
 - Rate limiting basique par IP
 - Gestion des doublons (`23505`)
-- Insertion via `SUPABASE_SERVICE_ROLE_KEY` (jamais exposée au frontend)
+- Insertion côté serveur via Neon (`DATABASE_URL` jamais exposée au frontend)
 
 ## Structure
 
@@ -69,25 +78,23 @@ src/
   app/                 # layout, page, API
   components/          # Navbar, Hero, AuroraBackground, WaitlistForm, Footer
   config/              # site config
-  lib/                 # supabase, email, rate-limit
-supabase/migrations/   # SQL waitlist
+  lib/                 # db (Neon), email, rate-limit
+neon/migrations/       # SQL waitlist
 public/                # favicon, OG image
 ```
 
 ## Déploiement Vercel
 
-1. Poussez le dépôt sur GitHub.
-2. Importez le projet sur [vercel.com/new](https://vercel.com/new).
-3. Ajoutez les variables d’environnement (mêmes clés que `.env.example`).
-4. Déployez.
+Le projet est déjà connecté à GitHub. Pour activer la waitlist en production :
 
-Via CLI :
+1. Ajoutez Neon (`vercel integration add neon` ou dashboard Storage).
+2. Exécutez `neon/migrations/001_waitlist.sql` dans le SQL Editor Neon.
+3. Vérifiez que `DATABASE_URL` est présent en Production / Preview / Development.
+4. Redeployez.
 
 ```bash
-npm i -g vercel
-vercel
-vercel --prod
-vercel env add SUPABASE_SERVICE_ROLE_KEY
+vercel env pull .env.local
+vercel deploy --prod
 ```
 
 ## Scripts
@@ -102,5 +109,5 @@ npm run lint     # eslint
 ## Sécurité
 
 - Ne committez jamais `.env.local`
-- Utilisez uniquement la service role côté serveur
-- RLS activée sur `waitlist` ; pas d’accès public direct
+- `DATABASE_URL` reste côté serveur uniquement
+- Contrainte UNIQUE sur `email` pour empêcher les doublons
