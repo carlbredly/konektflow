@@ -1,89 +1,96 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { siteConfig } from "@/config/site";
 
-type TimeLeft = {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  done: boolean;
-};
-
-function getTimeLeft(targetMs: number): TimeLeft {
-  const diff = Math.max(0, targetMs - Date.now());
-
-  if (diff === 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, done: true };
-  }
-
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((diff / (1000 * 60)) % 60);
-  const seconds = Math.floor((diff / 1000) % 60);
-
-  return { days, hours, minutes, seconds, done: false };
+function getDaysLeft(targetMs: number): number {
+  return Math.max(0, Math.ceil((targetMs - Date.now()) / (1000 * 60 * 60 * 24)));
 }
 
-function pad(value: number) {
-  return String(value).padStart(2, "0");
+function RollingDigit({
+  digit,
+  reduceMotion,
+}: {
+  digit: number;
+  reduceMotion: boolean | null;
+}) {
+  const prev = (digit + 9) % 10;
+  const next = (digit + 1) % 10;
+
+  return (
+    <div className="odometer-cell">
+      <div
+        className="odometer-reel"
+        style={
+          reduceMotion
+            ? undefined
+            : { transform: `translateY(calc(-1 * var(--digit-h)))` }
+        }
+        key={digit}
+      >
+        <span className="odometer-num odometer-num--ghost" aria-hidden="true">
+          {prev}
+        </span>
+        <span className="odometer-num">{digit}</span>
+        <span className="odometer-num odometer-num--ghost" aria-hidden="true">
+          {next}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export function Countdown() {
   const targetMs = new Date(siteConfig.launchDateIso).getTime();
-  const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [daysLeft, setDaysLeft] = useState<number | null>(null);
 
   useEffect(() => {
-    setTimeLeft(getTimeLeft(targetMs));
+    const update = () => setDaysLeft(getDaysLeft(targetMs));
+    update();
 
-    const id = window.setInterval(() => {
-      setTimeLeft(getTimeLeft(targetMs));
-    }, 1000);
-
+    const id = window.setInterval(update, 60_000);
     return () => window.clearInterval(id);
   }, [targetMs]);
 
-  const units = [
-    { label: "Days", value: timeLeft?.days ?? 0 },
-    { label: "Hours", value: timeLeft?.hours ?? 0 },
-    { label: "Minutes", value: timeLeft?.minutes ?? 0 },
-    { label: "Seconds", value: timeLeft?.seconds ?? 0 },
-  ];
-
-  if (timeLeft?.done) {
+  if (daysLeft === 0) {
     return (
-      <p
-        className="text-sm font-medium tracking-wide text-[#00D6C9]"
-        role="status"
-      >
+      <p className="text-sm font-medium tracking-wide text-[#00D6C9]" role="status">
         First prototype is live.
       </p>
     );
   }
 
+  const digits = String(Math.min(daysLeft ?? 0, 999))
+    .padStart(3, "0")
+    .slice(-3)
+    .split("")
+    .map((d) => Number(d));
+
   return (
     <div
-      className="w-full max-w-lg"
+      className="flex flex-col items-center"
       role="timer"
       aria-live="polite"
-      aria-label={`Countdown to first prototype on ${siteConfig.launchDateLabel}`}
+      aria-label={`${daysLeft ?? "—"} days left until first prototype on ${siteConfig.launchDateLabel}`}
     >
-      <p className="mb-3 text-center text-[11px] font-medium uppercase tracking-[0.18em] text-[#9299A6]">
-        First prototype · {siteConfig.launchDateLabel}
+      <p className="mb-4 text-[11px] font-medium uppercase tracking-[0.35em] text-[#F7F8FA]/85 sm:text-xs">
+        Days Left
       </p>
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
-        {units.map((unit) => (
-          <div
-            key={unit.label}
-            className="rounded-2xl border border-white/10 bg-white/[0.03] px-2 py-3 text-center backdrop-blur-sm sm:px-3 sm:py-4"
-          >
-            <div className="text-xl font-semibold tracking-tight text-[#F7F8FA] tabular-nums sm:text-3xl">
-              {timeLeft ? pad(unit.value) : "--"}
-            </div>
-            <div className="mt-1 text-[10px] uppercase tracking-[0.14em] text-[#9299A6] sm:text-[11px]">
-              {unit.label}
-            </div>
+
+      <div className={`odometer ${daysLeft === null ? "odometer--loading" : ""}`}>
+        <div className="odometer-glow" />
+        {digits.map((digit, index) => (
+          <div key={index} className="contents">
+            {index > 0 ? <div className="odometer-divider" /> : null}
+            {daysLeft === null ? (
+              <div className="odometer-cell">
+                <span className="odometer-num">–</span>
+              </div>
+            ) : (
+              <RollingDigit digit={digit} reduceMotion={reduceMotion} />
+            )}
           </div>
         ))}
       </div>
