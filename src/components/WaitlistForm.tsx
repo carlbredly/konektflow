@@ -59,7 +59,7 @@ export function WaitlistForm() {
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mx-auto w-full max-w-xl rounded-2xl border border-[#00D6C9]/25 bg-white/[0.03] px-5 py-4 text-center"
+        className="mx-auto w-full max-w-xl rounded-full border border-[#00D6C9]/30 bg-white/[0.04] px-6 py-4 text-center"
         role="status"
         aria-live="polite"
       >
@@ -70,17 +70,15 @@ export function WaitlistForm() {
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <form
-        onSubmit={handleSubmit}
-        className="flex w-full flex-col gap-3 sm:flex-row sm:items-stretch"
-        noValidate
-      >
+      <form onSubmit={handleSubmit} className="relative w-full" noValidate>
         <label htmlFor="waitlist-email" className="sr-only">
           Email address
         </label>
 
-        {/* Honeypot — hidden from users */}
-        <div aria-hidden="true" className="absolute -left-[9999px] opacity-0">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-[9999px] opacity-0"
+        >
           <label htmlFor="website">Website</label>
           <input
             id="website"
@@ -93,40 +91,42 @@ export function WaitlistForm() {
           />
         </div>
 
-        <input
-          id="waitlist-email"
-          name="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-            if (status === "error") {
-              setStatus("idle");
-              setMessage("");
-            }
-          }}
-          placeholder="Enter your email address"
-          disabled={status === "loading"}
-          className="h-12 flex-1 rounded-full border border-white/10 bg-[#0A0D12]/80 px-5 text-sm text-[#F7F8FA] outline-none transition-[border-color,box-shadow] placeholder:text-[#9299A6]/70 focus:border-[#00D6C9]/50 focus:shadow-[0_0_0_3px_rgba(0,214,201,0.12)] disabled:opacity-60"
-        />
+        <div className="flex flex-col gap-3 rounded-[999px] border border-white/10 bg-[#0A0D12]/75 p-1.5 shadow-[0_0_0_1px_rgba(255,255,255,0.02)] backdrop-blur-md sm:flex-row sm:items-center">
+          <input
+            id="waitlist-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (status === "error") {
+                setStatus("idle");
+                setMessage("");
+              }
+            }}
+            placeholder="Your email address"
+            disabled={status === "loading"}
+            className="h-11 flex-1 rounded-full bg-transparent px-5 text-sm text-[#F7F8FA] outline-none placeholder:text-[#9299A6]/75 disabled:opacity-60"
+          />
 
-        <button
-          type="submit"
-          disabled={status === "loading"}
-          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#00D6C9] to-[#287BFF] px-6 text-sm font-medium text-[#050607] transition-[transform,filter,opacity] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D6C9]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050607] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {status === "loading" ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              Joining…
-            </>
-          ) : (
-            "Get early access →"
-          )}
-        </button>
+          <button
+            type="submit"
+            disabled={status === "loading"}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#F7F8FA] px-5 text-sm font-medium text-[#050607] transition-[transform,background-color,opacity] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D6C9]/50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {status === "loading" ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                Joining…
+              </>
+            ) : (
+              "Get Notified"
+            )}
+          </button>
+        </div>
       </form>
 
       <AnimatePresence>
