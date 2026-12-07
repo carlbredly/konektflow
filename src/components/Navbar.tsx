@@ -1,31 +1,7 @@
 "use client";
 
+import Image from "next/image";
 import { siteConfig } from "@/config/site";
-
-function LogoMark() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 22 22"
-      fill="none"
-      aria-hidden="true"
-      className="shrink-0"
-    >
-      <circle cx="11" cy="11" r="3.2" fill="#00D6C9" />
-      <circle cx="4.2" cy="6.5" r="1.7" fill="#287BFF" opacity="0.9" />
-      <circle cx="17.8" cy="6.5" r="1.7" fill="#287BFF" opacity="0.9" />
-      <circle cx="4.2" cy="15.5" r="1.7" fill="#00D6C9" opacity="0.75" />
-      <circle cx="17.8" cy="15.5" r="1.7" fill="#00D6C9" opacity="0.75" />
-      <path
-        d="M6 7.2L9.2 9.6M16 7.2L12.8 9.6M6 14.8L9.2 12.4M16 14.8L12.8 12.4"
-        stroke="rgba(255,255,255,0.45)"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 type NavbarProps = {
   onJoinClick?: () => void;
@@ -44,12 +20,16 @@ export function Navbar({ onJoinClick }: NavbarProps) {
       >
         <a
           href="#top"
-          className="group flex items-center gap-2.5 text-[#F7F8FA] outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#00D6C9]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050607]"
+          className="group inline-flex items-center outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#00D6C9]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#050607]"
         >
-          <LogoMark />
-          <span className="text-[15px] font-semibold tracking-[-0.02em]">
-            {siteConfig.name}
-          </span>
+          <Image
+            src="/logo.png"
+            alt={siteConfig.name}
+            width={168}
+            height={36}
+            priority
+            className="h-7 w-auto sm:h-8"
+          />
         </a>
 
         <div className="flex items-center gap-2 sm:gap-3">

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { siteConfig } from "@/config/site";
 
 export function Footer() {
@@ -11,11 +12,17 @@ export function Footer() {
       className="relative z-10 border-t border-white/10 bg-[#050607]"
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-center sm:flex-row sm:px-8 sm:text-left">
-        <div>
-          <p className="text-sm text-[#F7F8FA]">
-            {siteConfig.name} © 2026
+        <div className="flex flex-col items-center gap-3 sm:items-start">
+          <Image
+            src="/logo.png"
+            alt={siteConfig.name}
+            width={140}
+            height={30}
+            className="h-6 w-auto opacity-90"
+          />
+          <p className="text-sm text-[#9299A6]">
+            © 2026 · Built for what&apos;s next.
           </p>
-          <p className="mt-1 text-sm text-[#9299A6]">Built for what&apos;s next.</p>
         </div>
 
         {contactHref ? (
